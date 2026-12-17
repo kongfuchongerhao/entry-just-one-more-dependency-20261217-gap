@@ -77,8 +77,20 @@ def main():
     validate(LINE)
     # One trailing newline: the artifact is the line plus its
     # terminator, 153 characters / 155 bytes on disk.
-    with open(output_path(), "w", encoding="utf-8", newline="\n") as fh:
+    path = output_path()
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(LINE + "\n")
+    # Read the artifact back and compare byte for byte: a
+    # second opinion is only worth installing if it actually
+    # checks the first one's work.
+    with open(path, "rb") as fh:
+        written = fh.read()
+    expected = (LINE + "\n").encode("utf-8")
+    if written != expected:
+        raise IOError(
+            "entry.txt mismatch: wrote %d bytes, read %d"
+            % (len(expected), len(written))
+        )
     print(LINE)
     return 0
 
